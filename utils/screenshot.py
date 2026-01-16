@@ -26,7 +26,7 @@ def capture_slide_screenshots(slide_files: list, output_dir: str = "screenshots"
 
     screenshots = []
 
-    print(f"\n📸 Capturing screenshots...")
+    print(f"\nCapturing screenshots...")
 
     with sync_playwright() as p:
         # Launch browser
@@ -43,7 +43,7 @@ def capture_slide_screenshots(slide_files: list, output_dir: str = "screenshots"
                 slide_path = Path(slide_file).resolve()
 
                 if not slide_path.exists():
-                    print(f"   ⚠️  Slide not found: {slide_file}")
+                    print(f"   WARNING: Slide not found: {slide_file}")
                     continue
 
                 # Navigate to slide using file:// protocol
@@ -63,7 +63,7 @@ def capture_slide_screenshots(slide_files: list, output_dir: str = "screenshots"
                 )
 
                 screenshots.append(str(screenshot_file))
-                print(f"   ✅ Captured: {screenshot_file.name}")
+                print(f"   Captured: {screenshot_file.name}")
 
                 # Emit progress event
                 if progress_callback:
@@ -74,10 +74,10 @@ def capture_slide_screenshots(slide_files: list, output_dir: str = "screenshots"
                     })
 
             except Exception as e:
-                print(f"   ❌ Error capturing {slide_file}: {str(e)}")
+                print(f"   ERROR capturing {slide_file}: {str(e)}")
 
         browser.close()
 
-    print(f"✅ Captured {len(screenshots)} screenshots\n")
+    print(f"Captured {len(screenshots)} screenshots\n")
 
     return screenshots

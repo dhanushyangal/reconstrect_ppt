@@ -6,7 +6,7 @@ import anthropic
 import os
 import base64
 from typing import Dict, List, Optional
-from .tools import MAIN_CHAT_TOOLS
+from .tools import MAIN_CHAT_TOOLS, MAIN_CHAT_TOOLS_WITH_WEB_SEARCH, MAIN_CHAT_TOOLS_WITHOUT_WEB_SEARCH
 from .ppt_agent import PPTAgent
 
 
@@ -82,12 +82,16 @@ class MainChat:
             iteration += 1
 
             # Make API request
+            # Using Claude Sonnet 4.5 for full features (web_search, higher tokens)
+            model_name = "claude-sonnet-4-5-20250929"  # Latest Sonnet 4.5 - supports web_search
+            tools_to_use = MAIN_CHAT_TOOLS_WITH_WEB_SEARCH  # Enable web_search
+            
             response = self.client.messages.create(
-                model="claude-sonnet-4-5-20250929",
-                max_tokens=16000,
+                model=model_name,
+                max_tokens=8000,  # Sonnet 4.5: 8K output tokens per minute (rate limit)
                 temperature=0,
                 system=self._get_system_prompt(),
-                tools=MAIN_CHAT_TOOLS,
+                tools=tools_to_use,
                 messages=self.messages
             )
 
@@ -307,7 +311,7 @@ Your role is to:
 2. Gather all necessary information about their presentation needs through back-and-forth conversation
 3. Ask clarifying questions to understand their requirements
 4. Collect optional brand information if available
-5. Use web search when you need current information
+5. Use web search when you need current information (web search is now available with Sonnet model)
 6. Analyze any images provided for brand colors, logo details, design style
 7. Call the generate_ppt tool ONLY after you have asked questions AND received answers from the user
 
@@ -327,8 +331,8 @@ REQUIRED INFORMATION before calling generate_ppt:
 - brand_logo_details: Logo file path and description
 - brand_guideline_details: Brand tone, voice, style, fonts
 - Specific business details (fundraising amount, target audience, key metrics, etc.)
-- If the user doesnt provide data perform web search usiong the web_search tool to get required data
-- You can also use the websearch tool to get current brand guidleines data and any style insipiration ftom the brands website
+- If the user doesn't provide data, use the web_search tool to find current information
+- Web search is available - use it to get up-to-date data, statistics, and brand information
 
 CRITICAL - IMAGE ANALYSIS:
 When the user provides images (logo, screenshots, etc.):
@@ -344,7 +348,7 @@ IMPORTANT GUIDELINES:
 - Be conversational and helpful
 - ALWAYS ask follow-up questions - don't assume you have enough information
 - When images are provided, analyze them but STILL ask questions about the content
-- Use web search to find current data if needed
+- Use web search to find current data, statistics, and brand information when needed
 - Never rush to generate - take time to understand the user's needs fully
 - When calling generate_ppt, include detailed information gathered from conversation and image analysis
 

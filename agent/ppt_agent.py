@@ -25,6 +25,22 @@ class PPTAgent:
         """Emit a progress event if callback is set"""
         if self.progress_callback:
             self.progress_callback(event_type, data)
+    
+    def _get_available_model(self):
+        """Get an available model - using Sonnet 4.5 for better quality and full features"""
+        # Using claude-sonnet-4-5-20250929 - latest Sonnet with web_search support
+        return "claude-sonnet-4-5-20250929"
+
+    def _sanitize_filename(self, filename: str) -> str:
+        """Remove invalid characters from filename for Windows compatibility"""
+        import re
+        # Remove invalid Windows filename characters: < > : " / \ | ? *
+        sanitized = re.sub(r'[<>:"/\\|?*]', '_', filename)
+        # Replace spaces with underscores
+        sanitized = sanitized.replace(' ', '_')
+        # Remove multiple consecutive underscores
+        sanitized = re.sub(r'_+', '_', sanitized)
+        return sanitized.strip('_')
 
     def generate_presentation(self, ppt_data: Dict) -> Dict:
         """
@@ -74,9 +90,10 @@ class PPTAgent:
             self._emit_progress('iteration', {'iteration': iteration})
 
             # Make API request
+            # Using Sonnet 4.5 model with full token capacity
             response = self.client.messages.create(
-                model="claude-sonnet-4-5-20250929",
-                max_tokens=4000,
+                model=self._get_available_model(),
+                max_tokens=8000,  # Sonnet 4.5: 8K output tokens per minute (rate limit)
                 temperature=0,
                 system=system_prompt,
                 tools=PPT_AGENT_TOOLS,
@@ -397,9 +414,12 @@ START WITH base-styles.css NOW!
                 'message': '📊 Creating PPTX presentation...'
             })
 
+            # Sanitize filename to remove invalid Windows characters
+            safe_filename = self._sanitize_filename(presentation_title)
+            
             pptx_file = create_pptx_from_screenshots(
                 screenshots,
-                output_file=f"exports/{presentation_title.replace(' ', '_')}.pptx",
+                output_file=f"exports/{safe_filename}.pptx",
                 presentation_title=presentation_title,
                 progress_callback=self._emit_progress
             )

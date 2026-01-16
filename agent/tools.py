@@ -194,10 +194,19 @@ RETURN_PPT_RESULT_TOOL = {
 
 
 # Collect all tools for easy access
-MAIN_CHAT_TOOLS = [
+# Note: web_search is only available for certain models (Sonnet, Opus)
+# Haiku model doesn't support web_search_20250305
+MAIN_CHAT_TOOLS_WITH_WEB_SEARCH = [
     WEB_SEARCH_TOOL,
     GENERATE_PPT_TOOL
 ]
+
+MAIN_CHAT_TOOLS_WITHOUT_WEB_SEARCH = [
+    GENERATE_PPT_TOOL
+]
+
+# Default: without web_search (for Haiku compatibility)
+MAIN_CHAT_TOOLS = MAIN_CHAT_TOOLS_WITHOUT_WEB_SEARCH
 
 PPT_AGENT_TOOLS = [
     CREATE_FOLDER_TOOL,

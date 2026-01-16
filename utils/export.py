@@ -21,7 +21,7 @@ def create_pptx_from_screenshots(screenshots: list, output_file: str = "exports/
         Path to the created PPTX file
     """
 
-    print(f"\n📊 Creating PPTX presentation...")
+    print(f"\nCreating PPTX presentation...")
 
     # Create output directory
     output_path = Path(output_file)
@@ -43,7 +43,7 @@ def create_pptx_from_screenshots(screenshots: list, output_file: str = "exports/
             screenshot = Path(screenshot_path)
 
             if not screenshot.exists():
-                print(f"   ⚠️  Screenshot not found: {screenshot_path}")
+                print(f"   WARNING: Screenshot not found: {screenshot_path}")
                 continue
 
             # Add blank slide
@@ -58,7 +58,7 @@ def create_pptx_from_screenshots(screenshots: list, output_file: str = "exports/
                 height=prs.slide_height
             )
 
-            print(f"   ✅ Added slide {i}")
+            print(f"   Added slide {i}")
 
             # Emit progress event
             if progress_callback:
@@ -68,12 +68,12 @@ def create_pptx_from_screenshots(screenshots: list, output_file: str = "exports/
                 })
 
         except Exception as e:
-            print(f"   ❌ Error adding slide {i}: {str(e)}")
+            print(f"   ERROR adding slide {i}: {str(e)}")
 
     # Save presentation
     prs.save(str(output_path))
 
-    print(f"\n✅ PPTX created: {output_path}")
+    print(f"\nPPTX created: {output_path}")
     print(f"   Total slides: {len(prs.slides)}")
     print(f"   File size: {output_path.stat().st_size / 1024:.1f} KB\n")
 
